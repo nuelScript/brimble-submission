@@ -56,19 +56,19 @@ Instead of relying on a static `Caddyfile`, the backend communicates directly wi
 
 Build and runtime logs are streamed live via **Server-Sent Events (SSE)**. Build logs are efficiently appended to SQLite using raw SQL, ensuring historical context is preserved even if the user refreshes the page mid-build. Runtime logs stream directly from the Docker daemon to the browser.
 
-## ⏱️ Rough Time Spent
+## Rough Time Spent
 
 Approximately **7-10 hours**
 The core pipeline (UI, API, Railpack) took roughly 3-4 hours. The remaining time was spent on edge cases (Caddy API routing conflicts, SSE persistence, strict TypeScript enforcement, UI polish) and implementing the bonus features (Zero-downtime deployments, Project Uploads, Environment Variables, and Runtime Logs).
 
-## 🔮 If I had another weekend...
+## If I had another weekend...
 
 - **Build Caching**: I would mount a persistent volume for Railpack's build cache. Currently, every build is fresh, which is safe but slow for large Node projects.
 - **WebSocket Fallback**: While SSE works beautifully for one-way log streaming, I would upgrade to WebSockets to support bidirectional communication (e.g., an interactive terminal into the container).
 - **Resource Limits & Metrics**: I'd use the Docker API to enforce CPU/Memory limits per container and stream real-time memory usage back to the UI.
 - **Rollback System**: Allow users to instantly toggle between previous successful image tags if a new deployment breaks.
 
-## 🔗 Brimble Feedback
+## Brimble Feedback
 
 **My Deployed App**: [https://github.com/nuelScript/hello-brimble](https://github.com/nuelScript/hello-brimble)
 
