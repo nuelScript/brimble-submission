@@ -1,6 +1,12 @@
 # Brimble Deployment Pipeline
 
-A high-performance, one-page deployment pipeline built for the Brimble Engineering Take-Home Task. This system allows users to deploy containerized applications from a Git URL or direct file upload with zero configuration, featuring live log streaming, zero-downtime redeployments, and dynamic routing.
+Hey there! 👋 Welcome to my submission for the Brimble Engineering Take-Home Task.
+
+I've built a high-performance, single-page deployment pipeline that makes shipping code ridiculously easy. Whether you want to point it at a Git repository or just drag-and-drop a zipped project, this system handles the rest with zero configuration required. It features live log streaming, zero-downtime redeployments, and dynamic Caddy routing under the hood.
+
+If you want the deep dive into exactly how I built this and the bugs I crushed along the way, check out my [Engineering Dev Log (THOUGHT_PROCESS.md)](./THOUGHT_PROCESS.md).
+
+---
 
 ## Submission Checklist
 
@@ -13,11 +19,15 @@ A high-performance, one-page deployment pipeline built for the Brimble Engineeri
 
 ## Loom Walkthrough
 
-> [https://www.loom.com/share/b3e86912ef694206954c1ca449e82493](https://www.loom.com/share/b3e86912ef694206954c1ca449e82493)
+Want a guided tour? I recorded a Loom walkthrough demonstrating the core features:
+
+> [Watch the Walkthrough Here](https://www.loom.com/share/b3e86912ef694206954c1ca449e82493)
+
+---
 
 ## Quick Start
 
-Ensure you have **Docker** and **Docker Compose** installed.
+I wanted this to be as painless to review as possible. Just make sure you have **Docker** and **Docker Compose** installed on your machine.
 
 1. **Clone and Run**:
 
@@ -28,48 +38,60 @@ Ensure you have **Docker** and **Docker Compose** installed.
    ```
 
 2. **Access the Dashboard**:
-   Open [http://localhost](http://localhost) in your browser.
+   Once the containers are spinning, open up [http://localhost](http://localhost) in your browser.
 
 3. **Deploy an App**:
-   - Click "New Deployment".
-   - Submit a Git URL or upload a ZIP file.
-   - For testing, you can use the included `sample-app/` directory (compress it to a `.zip` or push it to a public repo).
-   - Watch the live build logs stream to your UI.
-   - Once running, click the link to visit your deployed app at `http://<id>.localhost`.
+   - Hit "New Deployment".
+   - You can submit a Git URL or just upload a ZIP file.
+   - _Tip:_ I included a `sample-app/` directory in the repo. You can compress it to a `.zip` or push it to a public repo to test the flow!
+   - Watch the build logs stream live to your UI.
+   - Once the status flips to running, click the link to visit your live app at `http://<id>.localhost`.
+
+---
 
 ## Architecture & Key Decisions
 
-- **Frontend**: Built with Vite + React + TanStack (Router & Query) + Tailwind CSS 4. Uses a clean service-oriented architecture for API calls and TanStack Query for state management.
-- **Backend**: Node.js/TypeScript + Express + Prisma (SQLite).
-- **Pipeline**: Railpack (Zero-config Build) + Docker (Runtime).
-- **Ingress**: Caddy (Dynamic configuration).
+Here's a look under the hood at how I structured the stack:
+
+- **Frontend**: Vite + React + TanStack (Router & Query) + Tailwind CSS 4. I went with a clean service-oriented architecture for the API calls and let TanStack Query handle the complex state management.
+- **Backend**: Node.js/TypeScript + Express + Prisma (SQLite). I kept the database lightweight but strictly typed.
+- **Pipeline**: Railpack (for that sweet zero-config building) + Docker (for the runtime).
+- **Ingress**: Caddy (configured dynamically via its Admin API).
 
 ### 1. Zero-Downtime Redeploys & Graceful Shutdowns
 
-When a user triggers a redeploy or updates environment variables, the system utilizes a zero-downtime strategy. A new container is spun up alongside the existing one. Once the new container is healthy, Caddy's API is used to surgically update the upstream route, and only then is the old container gracefully stopped and removed.
+Nobody likes dropping traffic. When you trigger a redeploy or update your environment variables, I spin up the new container alongside the existing one. Only once the new container is healthy do I surgically update Caddy's upstream route, and _then_ gracefully stop the old container.
 
 ### 2. Dynamic Caddy Routing
 
-Instead of relying on a static `Caddyfile`, the backend communicates directly with Caddy's Admin API (`:2019`). When a deployment starts, an isolated route is created for `<id>.localhost`. The default `Caddyfile` is strictly bound to `localhost` to prevent catch-all conflicts.
+I didn't want to rely on a massive, hardcoded `Caddyfile`. Instead, the backend talks directly to Caddy's Admin API (`:2019`). When a deployment starts, it provisions an isolated route specifically for `<id>.localhost`. The default `Caddyfile` is strictly bound to `localhost` to prevent it from greedily catching all the subdomains.
 
 ### 3. Live Persistent Logs via SSE
 
-Build and runtime logs are streamed live via **Server-Sent Events (SSE)**. Build logs are efficiently appended to SQLite using raw SQL, ensuring historical context is preserved even if the user refreshes the page mid-build. Runtime logs stream directly from the Docker daemon to the browser.
+Build and runtime logs are streamed live via **Server-Sent Events (SSE)**. For build logs, I efficiently append them to the SQLite database using raw SQL—this means even if you refresh the page mid-build, you won't lose your historical context. Once the app is running, the runtime logs stream directly from the Docker daemon straight to your browser.
 
-## Rough Time Spent
+---
 
-Approximately **7-10 hours**
-The core pipeline (UI, API, Railpack) took roughly 3-4 hours. The remaining time was spent on edge cases (Caddy API routing conflicts, SSE persistence, strict TypeScript enforcement, UI polish) and implementing the bonus features (Zero-downtime deployments, Project Uploads, Environment Variables, and Runtime Logs).
+## ⏱️ Rough Time Spent
 
-## If I had another weekend...
+I spent roughly **7-10 hours** on this.
+Getting the core pipeline (UI, API, Railpack) talking to each other took about 3-4 hours. I spent the rest of my time hunting down edge cases (like Caddy API routing conflicts and SSE persistence), enforcing strict TypeScript, polishing the UI, and building out the bonus features like zero-downtime deployments and project uploads.
 
-- **Build Caching**: I would mount a persistent volume for Railpack's build cache. Currently, every build is fresh, which is safe but slow for large Node projects.
-- **WebSocket Fallback**: While SSE works beautifully for one-way log streaming, I would upgrade to WebSockets to support bidirectional communication (e.g., an interactive terminal into the container).
-- **Resource Limits & Metrics**: I'd use the Docker API to enforce CPU/Memory limits per container and stream real-time memory usage back to the UI.
-- **Rollback System**: Allow users to instantly toggle between previous successful image tags if a new deployment breaks.
+---
 
-## Brimble Feedback
+## 🔮 If I had another weekend...
+
+There's always more to build! If I had a few more days, here's what I'd tackle next:
+
+- **Build Caching**: I'd mount a persistent volume specifically for Railpack's build cache. Right now, every build is completely fresh. That's extremely safe, but a bit slow for massive Node projects.
+- **WebSocket Fallback**: SSE works beautifully for one-way log streaming, but upgrading to WebSockets would open the door for bidirectional communication (imagine an interactive terminal right into the container!).
+- **Resource Limits & Metrics**: I would definitely use the Docker API to enforce strict CPU and Memory limits per container, and stream that real-time memory usage back to the frontend.
+- **Rollback System**: I'd love to add a feature allowing users to instantly toggle between previous successful image tags if their newest deployment breaks production.
+
+---
+
+## 🔗 Brimble Feedback
 
 **My Deployed App**: [https://github.com/nuelScript/hello-brimble](https://github.com/nuelScript/hello-brimble)
 
-Built with ❤️ for Brimble.
+_Built with ❤️ for the Brimble team._
