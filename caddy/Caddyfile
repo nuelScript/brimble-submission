@@ -1,0 +1,26 @@
+{
+  admin 0.0.0.0:2019
+  auto_https off
+}
+
+# Main Site (Frontend & API)
+localhost:80, 127.0.0.1:80 {
+  # API Proxy
+  handle /api/* {
+    reverse_proxy api:3000
+  }
+
+  # Dashboard Matcher
+  @dashboard host localhost 127.0.0.1
+  handle @dashboard {
+    root * /shared
+    file_server
+    try_files {path} /index.html
+  }
+}
+
+# Placeholder for dynamic routes
+# The API will add routes like:
+# <id>.localhost {
+#   reverse_proxy brimble-app-<id>:3000
+# }

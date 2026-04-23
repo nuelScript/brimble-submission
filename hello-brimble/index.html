@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hello Brimble</title>
+    <meta
+      name="description"
+      content="A simple static site to test out Brimble deployments."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-color: #0f172a;
+        --text-primary: #f8fafc;
+        --text-secondary: #94a3b8;
+        --accent-1: #3b82f6;
+        --accent-2: #8b5cf6;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: "Outfit", sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-primary);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        position: relative;
+      }
+
+      /* Animated Background Gradients */
+      .gradient-bg {
+        position: absolute;
+        width: 150vw;
+        height: 150vh;
+        top: -25vh;
+        left: -25vw;
+        background:
+          radial-gradient(
+            circle at 50% 50%,
+            rgba(59, 130, 246, 0.15),
+            transparent 50%
+          ),
+          radial-gradient(
+            circle at 80% 20%,
+            rgba(139, 92, 246, 0.15),
+            transparent 40%
+          );
+        animation: pulse 15s ease-in-out infinite alternate;
+        z-index: 0;
+      }
+
+      @keyframes pulse {
+        0% {
+          transform: scale(1) rotate(0deg);
+        }
+        100% {
+          transform: scale(1.1) rotate(5deg);
+        }
+      }
+
+      /* Glassmorphism Card */
+      .card {
+        position: relative;
+        z-index: 1;
+        background: rgba(255, 255, 255, 0.03);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 24px;
+        padding: 4rem;
+        text-align: center;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        max-width: 600px;
+        width: 90%;
+        transform: translateY(20px);
+        opacity: 0;
+        animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      @keyframes slideUp {
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      h1 {
+        font-size: 4rem;
+        font-weight: 800;
+        margin-bottom: 1rem;
+        background: linear-gradient(135deg, #fff 0%, #a5b4fc 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        letter-spacing: -1px;
+      }
+
+      p {
+        font-size: 1.25rem;
+        color: var(--text-secondary);
+        font-weight: 300;
+        line-height: 1.6;
+        margin-bottom: 2.5rem;
+      }
+
+      /* Dynamic Button */
+      .btn {
+        display: inline-block;
+        padding: 1rem 2.5rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #fff;
+        background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+        border: none;
+        border-radius: 99px;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 10px 20px -10px rgba(139, 92, 246, 0.5);
+      }
+
+      .btn::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.2),
+          transparent
+        );
+        transition: all 0.5s ease;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 15px 25px -10px rgba(139, 92, 246, 0.7);
+      }
+
+      .btn:hover::before {
+        left: 100%;
+      }
+
+      /* Floating particles */
+      .particle {
+        position: absolute;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="gradient-bg"></div>
+
+    <main class="card">
+      <h1>Hello Brimble</h1>
+      <p>
+        A static site designed specifically for testing out the Brimble
+        platform. Ready for deployment and built for speed.
+      </p>
+      <a href="#" class="btn" id="actionBtn">Deploy Success</a>
+    </main>
+
+    <script>
+      // Add subtle interactive particles on mouse move
+      document.addEventListener("mousemove", (e) => {
+        if (Math.random() > 0.9) {
+          const particle = document.createElement("div");
+          particle.className = "particle";
+
+          const size = Math.random() * 10 + 5;
+          particle.style.width = `${size}px`;
+          particle.style.height = `${size}px`;
+
+          particle.style.left = `${e.pageX}px`;
+          particle.style.top = `${e.pageY}px`;
+
+          document.body.appendChild(particle);
+
+          const animDuration = Math.random() * 2 + 1;
+          particle.animate(
+            [
+              { transform: "translate(0, 0) scale(1)", opacity: 0.8 },
+              {
+                transform: `translate(${(Math.random() - 0.5) * 100}px, ${(Math.random() - 0.5) * 100}px) scale(0)`,
+                opacity: 0,
+              },
+            ],
+            {
+              duration: animDuration * 1000,
+              easing: "cubic-bezier(0, .9, .57, 1)",
+              fill: "forwards",
+            },
+          );
+
+          setTimeout(() => {
+            particle.remove();
+          }, animDuration * 1000);
+        }
+      });
+
+      // Add interactive click to the button
+      document.getElementById("actionBtn").addEventListener("click", (e) => {
+        e.preventDefault();
+        const btn = e.target;
+        btn.style.transform = "scale(0.95)";
+        setTimeout(() => {
+          btn.style.transform = "translateY(-2px)";
+        }, 150);
+      });
+    </script>
+  </body>
+</html>

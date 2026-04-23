@@ -1,0 +1,23 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Deployment {
+  id          String   @id @default(uuid())
+  gitUrl      String?
+  isUpload    Boolean  @default(false)
+  envVars     String?
+  status      String
+  imageTag    String?
+  containerId String?
+  url         String?
+  port        Int      @default(3000)
+  logs        String   @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

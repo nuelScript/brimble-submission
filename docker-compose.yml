@@ -1,0 +1,56 @@
+services:
+  caddy:
+    image: caddy:2.7-alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile
+      - ui_dist:/shared
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - brimble_net
+    depends_on:
+      - api
+      - ui
+
+  ui:
+    build: ./ui
+    volumes:
+      - ui_dist:/shared
+    networks:
+      - brimble_net
+
+
+  api:
+    build: ./api
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./api/data:/app/data
+      - api_builds:/app/builds
+    environment:
+      - DATABASE_URL=file:/app/data/dev.db
+      - DOCKER_HOST=unix:///var/run/docker.sock
+      - BUILDKIT_HOST=tcp://buildkit:1234
+    networks:
+      - brimble_net
+    depends_on:
+      - buildkit
+
+  buildkit:
+    image: moby/buildkit:latest
+    privileged: true
+    command: --addr tcp://0.0.0.0:1234
+    networks:
+      - brimble_net
+
+networks:
+  brimble_net:
+    name: brimble_net
+    driver: bridge
+
+volumes:
+  caddy_data:
+  caddy_config:
+  ui_dist:
+  api_builds:
