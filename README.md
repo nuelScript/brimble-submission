@@ -72,14 +72,14 @@ Build and runtime logs are streamed live via **Server-Sent Events (SSE)**. For b
 
 ---
 
-## ⏱️ Rough Time Spent
+## Rough Time Spent
 
 I spent roughly **7-10 hours** on this.
 Getting the core pipeline (UI, API, Railpack) talking to each other took about 3-4 hours. I spent the rest of my time hunting down edge cases (like Caddy API routing conflicts and SSE persistence), enforcing strict TypeScript, polishing the UI, and building out the bonus features like zero-downtime deployments and project uploads.
 
 ---
 
-## 🔮 If I had another weekend...
+## If I had another weekend...
 
 There's always more to build! If I had a few more days, here's what I'd tackle next:
 
@@ -90,7 +90,7 @@ There's always more to build! If I had a few more days, here's what I'd tackle n
 
 ---
 
-## 🔗 Brimble Feedback
+## Brimble Feedback
 
 **My Deployed App**: [https://github.com/nuelScript/hello-brimble](https://github.com/nuelScript/hello-brimble)
 
