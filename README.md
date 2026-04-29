@@ -70,6 +70,10 @@ I didn't want to rely on a massive, hardcoded `Caddyfile`. Instead, the backend 
 
 Build and runtime logs are streamed live via **Server-Sent Events (SSE)**. For build logs, I efficiently append them to the SQLite database using raw SQL—this means even if you refresh the page mid-build, you won't lose your historical context. Once the app is running, the runtime logs stream directly from the Docker daemon straight to your browser.
 
+### 4. Persistent Build Caching
+
+To ensure lightning-fast redeployments, I implemented a persistent build cache using a dedicated BuildKit volume. This allows the system to reuse intermediate layers (like `node_modules`) across different builds. Combined with my "Smart Recovery" logic for Git repos, subsequent deployments typically finish in a fraction of the time.
+
 ---
 
 ## Rough Time Spent
@@ -83,7 +87,6 @@ Getting the core pipeline (UI, API, Railpack) talking to each other took about 3
 
 There's always more to build! If I had a few more days, here's what I'd tackle next:
 
-- **Build Caching**: I'd mount a persistent volume specifically for Railpack's build cache. Right now, every build is completely fresh. That's extremely safe, but a bit slow for massive Node projects.
 - **WebSocket Fallback**: SSE works beautifully for one-way log streaming, but upgrading to WebSockets would open the door for bidirectional communication (imagine an interactive terminal right into the container!).
 - **Resource Limits & Metrics**: I would definitely use the Docker API to enforce strict CPU and Memory limits per container, and stream that real-time memory usage back to the frontend.
 - **Rollback System**: I'd love to add a feature allowing users to instantly toggle between previous successful image tags if their newest deployment breaks production.

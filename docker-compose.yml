@@ -41,6 +41,8 @@ services:
     image: moby/buildkit:latest
     privileged: true
     command: --addr tcp://0.0.0.0:1234
+    volumes:
+      - buildkit_cache:/var/lib/buildkit
     networks:
       - brimble_net
 
@@ -54,3 +56,4 @@ volumes:
   caddy_config:
   ui_dist:
   api_builds:
+  buildkit_cache:

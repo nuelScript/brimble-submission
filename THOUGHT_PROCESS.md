@@ -199,3 +199,13 @@ _Wait, another edge case!_ Railpack actually doesn't expose port 80 in the Docke
 **What happened:** When I tested the upload feature with a zipped project from a Mac, Railpack instantly failed, claiming it couldn't find any code to build.
 **The Investigation:** It turns out that when you zip a folder on macOS, it often nests everything inside a parent directory and throws in a hidden `__MACOSX` metadata folder. Because of this, Railpack was scanning the root directory, seeing only those two folders, and giving up because it couldn't find a `package.json` or source files.
 **How I fixed it:** I built a "ZIP Flattening" algorithm into the extraction process. Now, after unzipping, the backend automatically deletes the `__MACOSX` folder. Then, if it detects that all your files are hidden inside a single nested folder, it surgically moves everything up to the root level. Now users can just right-click "Compress" on their Mac and upload it without Railpack ever getting confused.
+
+---
+
+## Phase 14: Supercharging Build Speeds
+
+**The Goal**: Make subsequent deployments feel instantaneous by implementing build caching.
+
+### Decision: Persistent BuildKit Caching
+**My thought process**: Every time I triggered a build, Railpack was starting from scratch. For a large Node.js project, waiting for `npm install` to download the world every single time is a massive bottleneck. BuildKit is great at caching layers, but in a standard Docker setup, that cache is lost the moment the container stops.
+**The approach**: I created a dedicated `buildkit_cache` volume in the `docker-compose.yml` and mounted it to `/var/lib/buildkit`. This gives the BuildKit daemon a persistent brain. Now, when you redeploy a project, it recognizes the existing layers (like your dependencies) and skips the heavy lifting. Combined with the "Smart Recovery" (using `git pull`) I built earlier, the pipeline now feels incredibly snappy.
