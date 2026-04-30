@@ -12,5 +12,6 @@ router.post("/:id/retry", DeploymentController.retry);
 router.post("/:id/cancel", DeploymentController.cancel);
 router.get("/:id/logs", DeploymentController.streamLogs);
 router.get("/:id/runtime-logs", DeploymentController.streamRuntimeLogs);
+router.get("/:id/stats", DeploymentController.streamStats);
 
 export default router;

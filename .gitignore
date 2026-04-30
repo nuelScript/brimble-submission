@@ -13,9 +13,11 @@ pnpm-debug.log*
 !.env.example
 
 # Database
-api/data/*.db
-api/data/*.db-journal
-prisma/data/*.db
+api/data/
+api/prisma/data/
+api/prisma/prisma/data/
+*.db
+*.db-journal
 
 # Uploads & Builds
 api/builds/

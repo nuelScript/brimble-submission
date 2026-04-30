@@ -13,7 +13,7 @@ export const DeploymentController = {
   },
 
   async create(req: Request, res: Response) {
-    let { gitUrl, envVars } = req.body;
+    let { gitUrl, envVars, memoryLimit, cpuLimit } = req.body;
 
     if (typeof envVars === "string") {
       try {
@@ -26,12 +26,14 @@ export const DeploymentController = {
     const deployment = await deploymentService.createDeployment({
       gitUrl,
       envVars,
+      memoryLimit: memoryLimit ? parseInt(memoryLimit) : undefined,
+      cpuLimit: cpuLimit ? parseFloat(cpuLimit) : undefined,
     });
     res.json(deployment);
   },
 
   async upload(req: Request, res: Response) {
-    const { envVars } = req.body;
+    const { envVars, memoryLimit, cpuLimit } = req.body;
     if (!req.file) return res.status(400).json({ error: "No file uploaded" });
 
     let parsedEnvVars;
@@ -47,6 +49,8 @@ export const DeploymentController = {
       filePath: req.file.path,
       envVars: parsedEnvVars,
       isUpload: true,
+      memoryLimit: memoryLimit ? parseInt(memoryLimit) : undefined,
+      cpuLimit: cpuLimit ? parseFloat(cpuLimit) : undefined,
     });
     res.json(deployment);
   },
@@ -122,6 +126,39 @@ export const DeploymentController = {
       res.write(
         `data: ${JSON.stringify({ log: "Error fetching runtime logs" })}\n\n`,
       );
+      res.end();
+    }
+  },
+
+  async streamStats(req: Request, res: Response) {
+    const id = req.params.id as string;
+    const deployment = await deploymentService.getDeployment(id);
+    if (!deployment || deployment.status !== "RUNNING") {
+      return res.status(404).json({ error: "Deployment not running" });
+    }
+
+    res.setHeader("Content-Type", "text/event-stream");
+    res.setHeader("Cache-Control", "no-cache");
+    res.setHeader("Connection", "keep-alive");
+
+    const containerName = deployment.containerId || `brimble-app-${id}`;
+    try {
+      const statsStream = await dockerService.getContainerStats(containerName);
+      if (!statsStream) throw new Error("Could not get stats stream");
+
+      statsStream.on("data", (chunk: Buffer) => {
+        try {
+          const stats = JSON.parse(chunk.toString());
+          res.write(`data: ${JSON.stringify(stats)}\n\n`);
+        } catch (e) {}
+      });
+
+      req.on("close", () => {
+        if ("destroy" in statsStream) {
+          (statsStream as any).destroy();
+        }
+      });
+    } catch (error) {
       res.end();
     }
   },

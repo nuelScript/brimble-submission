@@ -1,15 +1,22 @@
-import { useEffect, useState, useRef } from "react";
 import { clsx } from "clsx";
+import { useEffect, useRef, useState } from "react";
 
-export function LogViewer({ deployment }: { deployment: any }) {
+import type { Deployment } from "../types/deployment";
+import { ResourceStats } from "./resource-stats";
+
+export function LogViewer({
+  deployment,
+}: {
+  deployment: Deployment | undefined;
+}) {
   const [logs, setLogs] = useState<string[]>([]);
-  const [logType, setLogType] = useState<"build" | "runtime">(
+  const [logType, setLogType] = useState<"build" | "runtime" | "stats">(
     deployment?.status === "RUNNING" ? "runtime" : "build",
   );
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!deployment?.id) return;
+    if (!deployment?.id || logType === "stats") return;
 
     setLogs([]);
     const endpoint =
@@ -70,26 +77,42 @@ export function LogViewer({ deployment }: { deployment: any }) {
           >
             Runtime
           </button>
+          <button
+            onClick={() => setLogType("stats")}
+            disabled={deployment.status !== "RUNNING"}
+            className={clsx(
+              "px-3 py-1 text-xs rounded-md transition-colors",
+              logType === "stats"
+                ? "bg-primary text-white"
+                : "text-secondary hover:text-white disabled:opacity-30",
+            )}
+          >
+            Stats
+          </button>
         </div>
         <span className="text-[10px] uppercase tracking-wider text-secondary font-bold">
           {logType} Logs
         </span>
       </div>
-      <div
-        ref={scrollRef}
-        className="flex-1 overflow-y-auto p-4 font-mono text-[12px] leading-relaxed space-y-1 bg-black/40"
-      >
-        {logs.map((log, i) => (
-          <div key={i} className="text-white whitespace-pre-wrap break-all">
-            {log}
-          </div>
-        ))}
-        {logs.length === 0 && (
-          <div className="text-secondary/20 italic animate-pulse">
-            Waiting for logs...
-          </div>
-        )}
-      </div>
+      {logType === "stats" ? (
+        <ResourceStats deployment={deployment} />
+      ) : (
+        <div
+          ref={scrollRef}
+          className="flex-1 overflow-y-auto p-4 font-mono text-[12px] leading-relaxed space-y-1 bg-black/40 custom-scrollbar"
+        >
+          {logs.map((log, i) => (
+            <div key={i} className="text-white whitespace-pre-wrap break-all">
+              {log}
+            </div>
+          ))}
+          {logs.length === 0 && (
+            <div className="text-secondary/20 italic animate-pulse">
+              Waiting for logs...
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

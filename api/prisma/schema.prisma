@@ -18,6 +18,8 @@ model Deployment {
   url         String?
   port        Int      @default(3000)
   logs        String   @default("")
+  memoryLimit Int?
+  cpuLimit    Float?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }

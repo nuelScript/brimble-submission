@@ -7,7 +7,12 @@ class DockerService {
     this.docker = new Docker();
   }
 
-  async runContainer(imageTag: string, containerName: string, env: any = {}) {
+  async runContainer(
+    imageTag: string,
+    containerName: string,
+    env: any = {},
+    limits?: { memoryLimit?: number; cpuLimit?: number },
+  ) {
     const networkName = "brimble_net";
 
     try {
@@ -24,6 +29,8 @@ class DockerService {
         HostConfig: {
           NetworkMode: networkName,
           RestartPolicy: { Name: "always" },
+          Memory: limits?.memoryLimit ? limits.memoryLimit * 1024 * 1024 : 0,
+          NanoCpus: limits?.cpuLimit ? limits.cpuLimit * 1e9 : 0,
         },
       });
 
@@ -32,6 +39,16 @@ class DockerService {
     } catch (error: any) {
       console.error("Docker operation failed:", error.message);
       throw error;
+    }
+  }
+
+  async getContainerStats(containerName: string) {
+    try {
+      const container = this.docker.getContainer(containerName);
+      return await container.stats({ stream: true });
+    } catch (error) {
+      console.error(`Failed to get stats for ${containerName}:`, error);
+      return null;
     }
   }
 

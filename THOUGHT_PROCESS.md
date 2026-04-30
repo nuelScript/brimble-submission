@@ -207,5 +207,28 @@ _Wait, another edge case!_ Railpack actually doesn't expose port 80 in the Docke
 **The Goal**: Make subsequent deployments feel instantaneous by implementing build caching.
 
 ### Decision: Persistent BuildKit Caching
+
 **My thought process**: Every time I triggered a build, Railpack was starting from scratch. For a large Node.js project, waiting for `npm install` to download the world every single time is a massive bottleneck. BuildKit is great at caching layers, but in a standard Docker setup, that cache is lost the moment the container stops.
 **The approach**: I created a dedicated `buildkit_cache` volume in the `docker-compose.yml` and mounted it to `/var/lib/buildkit`. This gives the BuildKit daemon a persistent brain. Now, when you redeploy a project, it recognizes the existing layers (like your dependencies) and skips the heavy lifting. Combined with the "Smart Recovery" (using `git pull`) I built earlier, the pipeline now feels incredibly snappy.
+
+---
+
+## Phase 15: Resource Limits & Live Metrics
+
+**The Goal**: Stop apps from hogging all the RAM and actually see what’s happening inside the container once it’s live.
+
+### Blocker: The "Noisy Neighbor" Problem
+
+**What happened:** I realized that if a user deployed a buggy app with a memory leak, it could literally take down my entire host machine. I had no way to say "hey, you only get 512MB of RAM."
+**How I fixed it:** I had to read the Docker `HostConfig` options. I updated the backend to accept `memoryLimit` and `cpuLimit` and then translated those into `Memory` (bytes) and `NanoCpus`. Now, if an app tries to overreach, Docker just shuts it down. It makes the whole platform feel more stable.
+
+### Blocker: Flying Blind on Performance
+
+**What happened:** "Running" is a great status, but it's binary. I wanted to know _how_ it was running. Is it pegged at 100% CPU? Is the RAM creeping up?
+**How I fixed it:** I built a real-time metrics dashboard. I hooked into Docker’s `container.stats()` stream and piped it through a new SSE endpoint.
+**The "Aha!" moment:** Calculating the CPU percentage was a nightmare because Docker gives you these raw deltas. I had to implement the standard formula (delta total / delta system \* cores) to get a human-readable 0-100% number. I also added a "Stats" tab to the UI with smooth animating bars. It looks premium and actually tells you if your app is healthy.
+
+### Blocker: TypeScript and JSX Gremlins
+
+**What happened:** While building the metrics UI, I hit a wall with some really annoying "any" types and a JSX syntax error that broke the whole modal. I accidentally deleted a closing `</div>` while inserting the new inputs, and TypeScript was yelling at me because I was passing strings where it expected numbers.
+**How I fixed it:** I spent some time cleaning house. I created a centralized `types/deployment.ts` file to properly define the Docker stats and Deployment objects. Once the types were solid, I fixed the broken JSX and suddenly everything just clicked.

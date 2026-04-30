@@ -11,9 +11,11 @@ import {
   Copy,
 } from "lucide-react";
 import { clsx } from "clsx";
-import { useDeploymentActions } from "../hooks/use-deployments";
 
-export function DeploymentCard({ deployment }: { deployment: any }) {
+import { useDeploymentActions } from "../hooks/use-deployments";
+import type { Deployment } from "../types/deployment";
+
+export function DeploymentCard({ deployment }: { deployment: Deployment }) {
   const { retryMutation, cancelMutation } = useDeploymentActions();
 
   const getStatusIcon = (status: string) => {

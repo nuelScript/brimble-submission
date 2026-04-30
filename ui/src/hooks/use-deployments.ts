@@ -16,8 +16,18 @@ export function useDeploymentActions() {
     queryClient.invalidateQueries({ queryKey: ["deployments"] });
 
   const createMutation = useMutation({
-    mutationFn: ({ gitUrl, envVars }: { gitUrl: string; envVars: any }) =>
-      deploymentService.createFromGit(gitUrl, envVars),
+    mutationFn: ({
+      gitUrl,
+      envVars,
+      memoryLimit,
+      cpuLimit,
+    }: {
+      gitUrl: string;
+      envVars: any;
+      memoryLimit?: string;
+      cpuLimit?: string;
+    }) =>
+      deploymentService.createFromGit(gitUrl, envVars, memoryLimit, cpuLimit),
     onSuccess: invalidate,
   });
 

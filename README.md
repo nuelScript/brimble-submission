@@ -74,6 +74,10 @@ Build and runtime logs are streamed live via **Server-Sent Events (SSE)**. For b
 
 To ensure lightning-fast redeployments, I implemented a persistent build cache using a dedicated BuildKit volume. This allows the system to reuse intermediate layers (like `node_modules`) across different builds. Combined with my "Smart Recovery" logic for Git repos, subsequent deployments typically finish in a fraction of the time.
 
+### 5. Resource Management & Real-time Metrics
+
+I've integrated strict resource enforcement to prevent "noisy neighbor" scenarios. Users can specify CPU (cores) and Memory (MB) limits during deployment, which are then enforced by the Docker daemon. To provide full observability, I built a live metrics dashboard using SSE that streams real-time CPU, Memory, and Network I/O data directly from the container.
+
 ---
 
 ## Rough Time Spent
@@ -87,8 +91,7 @@ Getting the core pipeline (UI, API, Railpack) talking to each other took about 3
 
 There's always more to build! If I had a few more days, here's what I'd tackle next:
 
-- **WebSocket Fallback**: SSE works beautifully for one-way log streaming, but upgrading to WebSockets would open the door for bidirectional communication (imagine an interactive terminal right into the container!).
-- **Resource Limits & Metrics**: I would definitely use the Docker API to enforce strict CPU and Memory limits per container, and stream that real-time memory usage back to the frontend.
+- **WebSocket Transition**: SSE works beautifully for one-way log and stats streaming, but upgrading to WebSockets would open the door for bidirectional communication (imagine an interactive terminal right into the container!).
 - **Rollback System**: I'd love to add a feature allowing users to instantly toggle between previous successful image tags if their newest deployment breaks production.
 
 ---

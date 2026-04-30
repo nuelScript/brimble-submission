@@ -14,6 +14,8 @@ export function NewDeploymentModal({
   const [envVars, setEnvVars] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [mode, setMode] = useState<"git" | "upload">("git");
+  const [memoryLimit, setMemoryLimit] = useState("512");
+  const [cpuLimit, setCpuLimit] = useState("0.5");
 
   const { createMutation, uploadMutation } = useDeploymentActions();
 
@@ -23,7 +25,12 @@ export function NewDeploymentModal({
     e.preventDefault();
     try {
       if (mode === "git") {
-        await createMutation.mutateAsync({ gitUrl, envVars });
+        await createMutation.mutateAsync({
+          gitUrl,
+          envVars,
+          memoryLimit,
+          cpuLimit,
+        });
       } else {
         if (!file) return;
         const formData = new FormData();
@@ -31,6 +38,8 @@ export function NewDeploymentModal({
         if (envVars) {
           formData.append("envVars", envVars);
         }
+        formData.append("memoryLimit", memoryLimit);
+        formData.append("cpuLimit", cpuLimit);
         await uploadMutation.mutateAsync(formData);
       }
       onClose();
@@ -131,6 +140,33 @@ export function NewDeploymentModal({
               value={envVars}
               onChange={(e) => setEnvVars(e.target.value)}
             />
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-secondary">
+                Memory Limit (MB)
+              </label>
+              <input
+                type="number"
+                min="64"
+                className="w-full bg-black/50 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
+                value={memoryLimit}
+                onChange={(e) => setMemoryLimit(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-secondary">
+                CPU Limit (Cores)
+              </label>
+              <input
+                type="number"
+                min="0.1"
+                step="0.1"
+                className="w-full bg-black/50 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
+                value={cpuLimit}
+                onChange={(e) => setCpuLimit(e.target.value)}
+              />
+            </div>
           </div>
 
           <button

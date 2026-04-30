@@ -5,8 +5,18 @@ export const deploymentService = {
     return ApiClient.get("/deployments");
   },
 
-  createFromGit(gitUrl: string, envVars: any) {
-    return ApiClient.post("/deployments", { gitUrl, envVars });
+  createFromGit(
+    gitUrl: string,
+    envVars: any,
+    memoryLimit?: string,
+    cpuLimit?: string,
+  ) {
+    return ApiClient.post("/deployments", {
+      gitUrl,
+      envVars,
+      memoryLimit,
+      cpuLimit,
+    });
   },
 
   createFromUpload(formData: FormData) {

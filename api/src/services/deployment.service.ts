@@ -18,6 +18,8 @@ interface CreateDeploymentOptions {
   filePath?: string;
   envVars?: Record<string, string>;
   isUpload?: boolean;
+  memoryLimit?: number;
+  cpuLimit?: number;
 }
 
 class DeploymentService {
@@ -31,6 +33,8 @@ class DeploymentService {
         isUpload: options.isUpload || false,
         status: "PENDING",
         envVars: options.envVars ? JSON.stringify(options.envVars) : null,
+        memoryLimit: options.memoryLimit,
+        cpuLimit: options.cpuLimit,
       },
     });
 
@@ -63,6 +67,8 @@ class DeploymentService {
       gitUrl: deployment.gitUrl || undefined,
       envVars,
       isUpload: deployment.isUpload,
+      memoryLimit: deployment.memoryLimit || undefined,
+      cpuLimit: deployment.cpuLimit || undefined,
     });
 
     return deployment;
@@ -197,6 +203,10 @@ class DeploymentService {
         imageTag,
         newContainerName,
         options.envVars,
+        {
+          memoryLimit: options.memoryLimit,
+          cpuLimit: options.cpuLimit,
+        },
       );
 
       // Smart Port Detection: Check container AND image metadata for exposed ports
